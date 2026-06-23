@@ -1,378 +1,1143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- SEO & Solopreneur Branding Launch Optimization -->
-    <title>Custom Box Breathing Timer | Free Visual Meditation App</title>
-    <meta name="description" content="A minimal, customizable box breathing web app to reduce stress and improve focus. Adjust your inhale, hold, and exhale timers instantly.">
-    <meta name="keywords" content="box breathing, meditation timer, breathwork app, customizable breathing, mindfulness tool, anxiety relief">
-    
-    <!-- Open Graph tags for beautiful social media preview cards -->
-    <meta property="og:title" content="Custom Box Breathing Timer | Free Visual Meditation App">
-    <meta property="og:description" content="Take a 2-minute micro-break to reset your nervous system with customizable breath cycles.">
-    <meta property="og:type" content="website">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        :root {
-            --bg-color: #141e30;
-            --circle-color: rgba(0, 212, 255, 0.6);
-            --circle-glow: rgba(0, 212, 255, 0.2);
-            --text-color: #ffffff;
-            --accent-color: #00d4ff;
-        }
+  <!-- SEO & Solopreneur Branding Launch Optimization -->
+  <title>ArkaBreath | Custom Box Breathing & State Resets</title>
+  <meta name="description" content="A minimal, customizable breathwork utility to reduce anxiety and track cardiorespiratory parameters. Choose from expert routines or test your carbon dioxide tolerance.">
+  <meta name="keywords" content="arkabreath, box breathing, bolt score, meditation timer, breathwork app, customizable breathing, mindfulness, anxiety relief">
 
-        body {
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(to right, #243b55, #141e30);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            /* Ensures the interface strictly fits within a single screen view */
-            height: 100vh;
-            height: -webkit-fill-available;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
+  <!-- Open Graph Social Media Previews -->
+  <meta property="og:title" content="ArkaBreath | Reset Your Nervous System">
+  <meta property="og:description" content="Take a 2-minute micro-break to reset your nervous system with customizable breath cycles and fitness diagnostics.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.arkabreath.space">
+  <meta property="og:image" content="https://www.arkabreath.space/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.arkabreath.space/preview.png">
+  <meta name="theme-color" content="#0d1520">
 
-        .container {
-            text-align: center;
-            max-width: 450px;
-            width: 85%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            /* Dynamic heights targeting standard UI components mapping */
-            height: 90vh; 
-            max-height: 700px;
-        }
+  <!-- Privacy-First, Zero-Cookie Analytics Engine Live Tracking -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="1bdda441-65e4-40eb-8f13-b5dd8c035334"></script>
 
-        header {
-            margin-bottom: 5px;
-        }
+  <!-- PWA Manifest Configuration Hook Link -->
+  <link rel="manifest" href="/manifest.json">
 
-        h1 {
-            font-weight: 300;
-            letter-spacing: 2px;
-            margin: 0 0 5px 0;
-            font-size: 1.8rem;
-        }
+  <!-- Perfectly URL-Encoded Fail-Safe Browser Tab Favicon -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%2300d4ff'/%3E%3C/svg%3E">
 
-        .sets-tracker {
-            font-size: 1rem;
-            opacity: 0.8;
-            letter-spacing: 1px;
-            margin: 0;
-        }
-        
-        #setsDisplay {
-            color: var(--accent-color);
-            font-weight: 600;
-        }
+  <style>
+    /* =============================================
+       DESIGN TOKENS
+    ============================================= */
+    :root {
+      --bg-deep:      #0d1520;
+      --bg-mid:       #121d2e;
+      --bg-panel:     rgba(255, 255, 255, 0.04);
+      --border:       rgba(255, 255, 255, 0.08);
+      --accent:       #00d4ff;
+      --accent-dim:   rgba(0, 212, 255, 0.15);
+      --accent-glow:  rgba(0, 212, 255, 0.25);
+      --text-primary: #f0f4f8;
+      --text-muted:   rgba(240, 244, 248, 0.65);
+      --text-tip:     #a0d8ef;
+      --circle-base:  rgba(0, 212, 255, 0.55);
+      --circle-glow:  rgba(0, 212, 255, 0.18);
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-ui:   -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    }
 
-        /* Scaled slightly lower for perfect view fit compatibility */
-        .circle-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 200px;
-            width: 200px;
-            margin: 10px auto;
-            position: relative;
-        }
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .breathing-circle {
-            height: 120px;
-            width: 120px;
-            background: var(--circle-color);
-            border-radius: 50%;
-            box-shadow: 0 0 30px var(--circle-glow);
-            transition: transform 1s linear;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-        }
+    html { height: 100%; }
 
-        #instruction {
-            font-size: 1.2rem;
-            font-weight: 500;
-            letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            white-space: nowrap;
-        }
+    body {
+      min-height: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(ellipse at 50% 0%, #1a2a40 0%, var(--bg-deep) 70%);
+      font-family: var(--font-ui);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+/* =============================================
+       LAYOUT SHELL - AUTO-FIT ENHANCED
+    ============================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: min(440px, 92vw);
+      
+      /* Force everything to fit inside exactly 98% of the available screen height */
+      height: 98vh;
+      height: 98dvh; 
+      
+      overflow: hidden; /* Prevents unwanted bounce scrolls */
+      padding: var(--space-xs) 0;
+      box-sizing: border-box;
+    }
 
-        #timer {
-            font-size: 2.5rem;
-            font-weight: 300;
-            margin-bottom: 10px;
-            color: var(--accent-color);
-            line-height: 1;
-        }
+    /* =============================================
+       HEADER
+    ============================================= */
+    .app-header {
+      width: 100%;
+      text-align: center;
+      padding-top: var(--space-sm);
+      flex-shrink: 0;
+    }
 
-        .settings {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px 20px;
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+    .app-header h1 {
+      font-size: clamp(1.3rem, 4.5vw, 1.6rem);
+      font-weight: 300;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.1;
+    }
 
-        .input-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
+    .app-header h2 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-top: 6px;
+      opacity: 0.95;
+    }
 
-        .separator {
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            margin: 10px 0;
-            padding-top: 10px;
-        }
+    .sets-tracker {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
 
-        label {
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
-            opacity: 0.8;
-            text-align: left;
-        }
+    .sets-tracker strong {
+      color: #ffffff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
 
-        input {
-            width: 55px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 5px;
-            color: white;
-            padding: 6px;
-            text-align: center;
-            font-size: 0.95rem;
-            outline: none;
-        }
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: var(--space-xs);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-weight: 600;
+    }
+    .streak-badge.hidden { display: none; }
 
-        input:focus {
-            border-color: var(--accent-color);
-        }
+    /* =============================================
+       BREATHING CIRCLE
+    ============================================= */
+    .circle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 200px;
+      height: 200px;
+      flex-shrink: 0;
+    }
 
-        .btn {
-            background: var(--accent-color);
-            color: #141e30;
-            border: none;
-            padding: 12px 35px;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 25px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 5px;
-            width: 100%;
-            letter-spacing: 1px;
-        }
+    .breathing-circle {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      background: var(--circle-base);
+      box-shadow:
+        0 0 0 1px rgba(0, 212, 255, 0.3),
+        0 0 40px var(--circle-glow),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      transition: transform 1s linear, box-shadow 0.4s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
-        }
+    .breathing-circle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 6px;
+    }
 
-        footer {
-            margin-top: 15px;
-            font-size: 0.8rem;
-            opacity: 0.6;
-            letter-spacing: 0.5px;
-        }
+    .breathing-circle:active { opacity: 0.88; }
 
-        footer a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    .circle-phase {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .circle-seconds {
+      font-size: 2rem;
+      font-weight: 200;
+      line-height: 1;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* =============================================
+       TIP TEXT
+    ============================================= */
+    .technique-tip {
+      font-size: 0.82rem;
+      color: var(--text-tip);
+      font-style: italic;
+      text-align: center;
+      line-height: 1.5;
+      min-height: 2.5em;
+      max-width: 88%;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    /* =============================================
+       SETTINGS PANEL
+    ============================================= */
+    .settings-panel {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .field-group { margin-bottom: var(--space-sm); }
+
+    .field-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--space-xs);
+      opacity: 0.85;
+    }
+
+    .routine-select {
+      width: 100%;
+      background: rgba(13, 21, 32, 0.7);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 8px 28px 8px 10px;
+      font-size: 0.88rem;
+      font-family: var(--font-ui);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300d4ff' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.2s;
+    }
+    .routine-select:focus { border-color: var(--accent); }
+    .routine-select:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: var(--space-sm) 0; }
+
+    .phase-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-xs) var(--space-md);
+      align-items: center;
+    }
+
+    .phase-inputs label { font-size: 0.8rem; color: var(--text-muted); }
+
+    .phase-inputs input[type="number"],
+    .target-row input[type="number"] {
+      width: 52px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+    @media (pointer: fine) {
+      .phase-inputs input[type="number"]::-webkit-inner-spin-button,
+      .phase-inputs input[type="number"]::-webkit-outer-spin-button,
+      .target-row input[type="number"]::-webkit-inner-spin-button,
+      .target-row input[type="number"]::-webkit-outer-spin-button { appearance: none; }
+    }
+    .phase-inputs input[type="number"]:focus,
+    .target-row input[type="number"]:focus { border-color: var(--accent); }
+
+    .mode-toggle {
+      display: flex;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: var(--space-sm);
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      font-family: var(--font-ui);
+    }
+    .mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--bg-deep); }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .target-row label { font-size: 0.8rem; color: var(--text-muted); }
+
+    .custom-section { margin-top: var(--space-sm); }
+
+    .custom-row {
+      display: flex;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .custom-name-input {
+      flex: 1;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-family: var(--font-ui);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .custom-name-input::placeholder { color: var(--text-muted); }
+    .custom-name-input:focus { border-color: var(--accent); }
+
+    .btn-save, .btn-clear {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-save:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-clear:hover { border-color: rgba(255,80,80,0.5); color: rgba(255,100,100,0.9); }
+
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: var(--space-xs);
+    }
+
+    .saved-pill {
+      background: var(--accent-dim);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 99px;
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .saved-pill:hover { background: rgba(0,212,255,0.25); }
+    .saved-pill .del { opacity: 0.5; font-size: 0.85em; }
+    .saved-pill .del:hover { opacity: 1; color: rgba(255,100,100,0.9); }
+
+    #testResultsPanel {
+      display: none;
+      margin-top: var(--space-sm);
+      background: var(--accent-dim);
+      border: 1px dashed rgba(0,212,255,0.4);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    #testResultsPanel .bolt-score { font-size: 1rem; font-weight: 600; color: var(--accent); }
+    #testResultsPanel .bolt-tier  { font-weight: 700; color: var(--accent); margin: 2px 0; }
+    #testResultsPanel .bolt-feedback { color: var(--text-muted); font-size: 0.78rem; margin-top: var(--space-xs); }
+    #testResultsPanel .bolt-share {
+      display: inline-block;
+      margin-top: var(--space-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      background: none;
+      border: 1px solid rgba(0,212,255,0.4);
+      border-radius: var(--radius-sm);
+      padding: 4px 12px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: background 0.15s;
+    }
+    #testResultsPanel .bolt-share:hover { background: var(--accent-dim); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: rgba(0,212,255,0.15);
+      border: 1px solid rgba(0,212,255,0.4);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 8px 20px;
+      border-radius: 99px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .app-footer {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+      padding-bottom: var(--space-xs);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .app-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .app-footer a:hover { text-decoration: underline; }
+
+    @media (max-height: 620px) {
+      .circle-wrapper { width: 160px; height: 160px; }
+      .breathing-circle { width: 115px; height: 115px; }
+      .circle-seconds { font-size: 1.6rem; }
+      .settings-panel { padding: var(--space-sm) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .breathing-circle { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>Box Breathing</h1>
-            <div class="sets-tracker">Sets Remaining: <span id="setsDisplay">5</span></div>
-        </header>
-        
-        <div class="circle-container">
-            <div class="breathing-circle" id="breathingCircle">
-                <span id="instruction">Ready</span>
-            </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell" role="application" aria-label="ArkaBreath Strategic Breathing Utility">
+
+    <!-- HEADER BLOCK -->
+    <header class="app-header" aria-live="polite">
+      <h1>ArkaBreath</h1>
+      <h2 id="breathingStyleHeader">Box Breathing</h2>
+      
+      <p class="sets-tracker">
+        <span id="trackerLabel">Sets Remaining</span>: <strong id="setsDisplay">5</strong>
+      </p>
+      <div class="streak-badge hidden" id="streakBadge" aria-label="Current streak">
+        🔥 <span id="streakCount">0</span> day streak
+      </div>
+    </header>
+
+    <!-- CIRCLE CONTROLLER -->
+    <section aria-label="Breathing execution platform">
+      <div class="circle-wrapper">
+        <div
+          class="breathing-circle"
+          id="breathingCircle"
+          role="button"
+          tabindex="0"
+          aria-label="Tap to start breathing exercise"
+          aria-pressed="false"
+        >
+          <span class="circle-phase" id="instruction" aria-live="polite" aria-atomic="true">Tap to Start</span>
+          <span class="circle-seconds" id="timer" aria-live="off">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS DASHBOARD -->
+    <section aria-label="Settings configuration console" style="width:100%;">
+      <p class="technique-tip" id="techniqueTip" aria-live="polite">
+        Select a specialized breathing routine below.
+      </p>
+
+      <div class="settings-panel">
+
+        <div class="field-group">
+          <label class="field-label" for="routineSelect">Choose Breathing Strategy</label>
+          <select id="routineSelect" class="routine-select" aria-label="Select breathing technique">
+            <option value="classic">Classic Reset — 4-4-4-4 Box Breath</option>
+            <option value="calm">Instant Calm — Physiological Sigh</option>
+            <option value="energy">Energy Boost — Rapid Bellows Breath</option>
+            <option value="sleep">Deep Sleep — 4-7-8 Technique</option>
+            <option value="gas">Gas & Bloat Relief — Digestive Massage</option>
+            <option value="migraine">Migraine Calm — Nostril Balance</option>
+            <option value="bolt">Fitness Stamina Test — BOLT Score</option>
+          </select>
         </div>
 
-        <div>
-            <div id="timer">0</div>
+        <div id="standardPhasesInputs" aria-label="Phase parameter configuration fields">
+          <hr class="divider">
+          <div class="phase-inputs">
+            <label for="inhaleTime">Inhale (s)</label>
+            <input type="number" id="inhaleTime" value="4" min="1" max="60" aria-label="Inhale cycle duration">
 
-            <div class="settings">
-                <div class="input-group">
-                    <label for="inhaleTime">Inhale Time (s):</label>
-                    <input type="number" id="inhaleTime" value="4" min="1">
-                </div>
-                <div class="input-group">
-                    <label for="hold1Time">Hold After Inhale (s):</label>
-                    <input type="number" id="hold1Time" value="4" min="1">
-                </div>
-                <div class="input-group">
-                    <label for="exhaleTime">Exhale Time (s):</label>
-                    <input type="number" id="exhaleTime" value="4" min="1">
-                </div>
-                <div class="input-group">
-                    <label for="hold2Time">Hold After Exhale (s):</label>
-                    <input type="number" id="hold2Time" value="4" min="1">
-                </div>
-                
-                <div class="input-group separator">
-                    <label for="targetSets">Number of Sets to Do:</label>
-                    <input type="number" id="targetSets" value="5" min="1">
-                </div>
-                
-                <button class="btn" id="startBtn">START</button>
+            <label for="hold1Time">Hold after inhale (s)</label>
+            <input type="number" id="hold1Time" value="4" min="0" max="60" aria-label="Inhale retention hold">
+
+            <label for="exhaleTime">Exhale (s)</label>
+            <input type="number" id="exhaleTime" value="4" min="1" max="60" aria-label="Exhale cycle duration">
+
+            <label for="hold2Time">Hold after exhale (s)</label>
+            <input type="number" id="hold2Time" value="4" min="0" max="60" aria-label="Exhale retention hold">
+          </div>
+
+          <hr class="divider">
+          <div class="custom-section">
+            <span class="field-label">Save as custom profile</span>
+            <div class="custom-row">
+              <input type="text" class="custom-name-input" id="customNameInput" placeholder="e.g. Pre-workout pump" maxlength="30" aria-label="Profile label field">
+              <button class="btn-save" id="btnSaveRoutine" type="button">Save</button>
             </div>
+            <div class="saved-list" id="savedList"></div>
+          </div>
         </div>
 
-        <footer>
-            Built for calm. Have feedback? <a href="mailto:jkreddy411@gmail.com?subject=Box%20Breathing%20App%20Feedback" target="_blank">Contact Developer</a>
-        </footer>
-    </div>
+        <div id="globalTrackingContainer">
+          <hr class="divider">
+          <div class="mode-toggle" role="group" aria-label="Tracking metric criteria">
+            <button class="mode-btn" id="modeSets" type="button" aria-pressed="true">Sets Mode</button>
+            <button class="mode-btn" id="modeTime" type="button" aria-pressed="false">Minutes Mode</button>
+          </div>
+          <div class="target-row">
+            <label id="targetLabel" for="targetInput">Sets to complete</label>
+            <input type="number" id="targetInput" value="5" min="1" max="99" aria-label="Session target quantity">
+          </div>
+        </div>
 
-    <script>
-        // --- AUDIO GENERATOR ---
-        function playBell() {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            
-            const ctx = new AudioContext();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(440, ctx.currentTime);
-            
-            gain.gain.setValueAtTime(0.5, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3.0);
-            
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            
-            osc.start();
-            osc.stop(ctx.currentTime + 3.0);
+        <div id="testResultsPanel" role="status" aria-live="polite"></div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER CONTROLS -->
+    <footer class="app-footer">
+      Built for calm. &nbsp;
+      <a href="mailto:powerbinotes2022+boxbreathing@gmail.com?subject=ArkaBreath%20App%20User%20Feedback" rel="noopener">Send feedback</a>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ================================================
+       AUDIO ENGINE PIPELINE
+    ================================================ */
+    let audioCtx = null;
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBell() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(432, ctx.currentTime);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.5);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 2.5);
+    }
+
+    function haptic(pattern = [60]) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    function showToast(msg, duration = 2200) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    /* ================================================
+       DOM REGISTER MAP
+    ================================================ */
+    const breathingStyleHeader = document.getElementById('breathingStyleHeader');
+    const circle           = document.getElementById('breathingCircle');
+    const instructionEl    = document.getElementById('instruction');
+    const timerEl          = document.getElementById('timer');
+    const setsDisplay      = document.getElementById('setsDisplay');
+    const trackerLabel     = document.getElementById('trackerLabel');
+    const targetInput      = document.getElementById('targetInput');
+    const targetLabel      = document.getElementById('targetLabel');
+    const techniqueTip     = document.getElementById('techniqueTip');
+    const routineSelect    = document.getElementById('routineSelect');
+    const phaseInputsEl    = document.getElementById('standardPhasesInputs');
+    const trackingContEl   = document.getElementById('globalTrackingContainer');
+    const testResultsPanel = document.getElementById('testResultsPanel');
+    const modeSetsBtn      = document.getElementById('modeSets');
+    const modeTimeBtn      = document.getElementById('modeTime');
+    const streakBadge      = document.getElementById('streakBadge');
+    const streakCount      = document.getElementById('streakCount');
+    const savedList        = document.getElementById('savedList');
+    const customNameInput  = document.getElementById('customNameInput');
+    const btnSaveRoutine   = document.getElementById('btnSaveRoutine');
+
+    /* ================================================
+       PRESET CONFIGURATIONS STATE MATRIX
+    ================================================ */
+    const PRESETS = {
+      classic:  { title: 'Box Breathing',         inhale:4, hold1:4, exhale:4, hold2:4, tip:'Box breathing settles the autonomic nervous system into perfect balance.' },
+      calm:     { title: 'Physiological Sigh',   inhale:4, hold1:1, exhale:7, hold2:0, tip:'Double sharp inhale through the nose, then one long slow sigh out through the mouth.' },
+      energy:   { title: 'Bellows Breath',       inhale:1, hold1:0, exhale:1, hold2:0, tip:'Rapid, forceful, equal pumps through the nose — like a bellows stoking a fire.' },
+      sleep:    { title: '4-7-8 Sleep Method',    inhale:4, hold1:7, exhale:8, hold2:0, tip:'Make a soft whoosh sound through your mouth on every exhale.' },
+      gas:      { title: 'Gas & Bloat Relief',   inhale:4, hold1:2, exhale:6, hold2:0, tip:'Push your belly fully out on inhales to gently massage the intestines.' },
+      migraine: { title: 'Migraine Calm',        inhale:4, hold1:4, exhale:4, hold2:0, tip:'Alternate nostril: block right nostril to inhale left, swap to exhale right.' },
+      bolt:     { title: 'Fitness Stamina Test', tip:'BOLT test: exhale normally, pinch your nose, tap the circle. Tap again at your first urge to breathe.' },
+    };
+
+    const PHASES = [
+      { name: 'Inhale', scale: '1.4', inputId: 'inhaleTime' },
+      { name: 'Hold',   scale: '1.4', inputId: 'hold1Time'  },
+      { name: 'Exhale', scale: '1.0', inputId: 'exhaleTime' },
+      { name: 'Hold',   scale: '1.0', inputId: 'hold2Time'  },
+    ];
+
+    /* ================================================
+       APPLICATION STATE MACHINES
+    ================================================ */
+    let isRunning          = false;
+    let trackingMode       = 'sets';
+    let currentRoutine     = 'classic';
+    let currentPhaseIndex  = 0;
+    let completedSets      = 0;
+    let totalTargetSets    = 5;
+    let totalSecsRemaining = 0;
+    let boltSecsCount      = 0;
+
+    let countdownInterval;
+    let mainTimeout;
+    let masterTimeInterval;
+    let boltInterval;
+
+    let pausedAt        = null;
+    let phaseStartedAt  = null;
+    let phaseDuration   = 0;
+    let pointerHandled = false;
+
+    /* ================================================
+       CORE REUSABLE UTILITIES
+    ================================================ */
+    function formatMMSS(secs) {
+      const m = Math.floor(secs / 60), s = secs % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+    function setInstruction(text) { instructionEl.textContent = text; }
+    function setTimer(val)        { timerEl.textContent = val; }
+
+    function getSafeDuration(inputId, minVal = 0) {
+      const v = parseInt(document.getElementById(inputId).value);
+      return (isNaN(v) || v < minVal) ? minVal : Math.min(v, 60);
+    }
+
+    /* ================================================
+       STREAK ENGINE SUB-ROUTINES (localStorage)
+    ================================================ */
+    function loadStreak() {
+      try {
+        const data  = JSON.parse(localStorage.getItem('bb_streak') || '{}');
+        const today = new Date().toDateString();
+        const last  = data.lastDate || '';
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+        if (last === today) return data.count || 1;
+        if (last === yesterday) return data.count || 0;
+        return 0;
+      } catch { return 0; }
+    }
+
+    function saveStreak() {
+      try {
+        const today   = new Date().toDateString();
+        const current = loadStreak();
+        const data    = JSON.parse(localStorage.getItem('bb_streak') || '{}');
+        const last    = data.lastDate || '';
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        let count = data.count || 0;
+        if (last !== today) {
+          count = (last === yesterday) ? count + 1 : 1;
         }
+        localStorage.setItem('bb_streak', JSON.stringify({ lastDate: today, count }));
+        return count;
+      } catch { return 1; }
+    }
 
-        // --- APP STATE & LOGIC ---
-        const circle = document.getElementById('breathingCircle');
-        const instruction = document.getElementById('instruction');
-        const timerDisplay = document.getElementById('timer');
-        const startBtn = document.getElementById('startBtn');
-        const setsDisplay = document.getElementById('setsDisplay');
-        const targetSetsInput = document.getElementById('targetSets');
+    function renderStreak() {
+      const n = loadStreak();
+      if (n >= 2) {
+        streakCount.textContent = n;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+    }
+    renderStreak();
 
-        let isRunning = false;
-        let countdownInterval;
-        let mainTimeout;
+    /* ================================================
+       CUSTOM PROFILES SUBSYSTEM (localStorage)
+    ================================================ */
+    function loadCustomRoutines() {
+      try { return JSON.parse(localStorage.getItem('bb_custom') || '[]'); }
+      catch { return []; }
+    }
 
-        let completedSets = 0;
-        let totalTargetSets = 5;
+    function saveCustomRoutines(arr) {
+      try { localStorage.setItem('bb_custom', JSON.stringify(arr)); } catch {}
+    }
 
-        const phases = [
-            { name: 'Inhale', scale: '1.4', inputId: 'inhaleTime' },
-            { name: 'Hold', scale: '1.4', inputId: 'hold1Time' },
-            { name: 'Exhale', scale: '1.0', inputId: 'exhaleTime' },
-            { name: 'Hold', scale: '1.0', inputId: 'hold2Time' }
-        ];
-        
-        let currentPhaseIndex = 0;
-
-        targetSetsInput.addEventListener('input', () => {
-            if (!isRunning) {
-                setsDisplay.innerText = targetSetsInput.value;
-            }
+    function renderSavedPills() {
+      const routines = loadCustomRoutines();
+      savedList.innerHTML = '';
+      routines.forEach((r, i) => {
+        const pill = document.createElement('span');
+        pill.className = 'saved-pill';
+        pill.innerHTML = `${r.name} <span class="del" data-i="${i}" title="Delete">✕</span>`;
+        pill.addEventListener('click', (e) => {
+          if (e.target.dataset.i !== undefined) {
+            const arr = loadCustomRoutines();
+            arr.splice(parseInt(e.target.dataset.i), 1);
+            saveCustomRoutines(arr);
+            renderSavedPills();
+          } else {
+            document.getElementById('inhaleTime').value = r.inhale;
+            document.getElementById('hold1Time').value  = r.hold1;
+            document.getElementById('exhaleTime').value = r.exhale;
+            document.getElementById('hold2Time').value  = r.hold2;
+            showToast(`Loaded Profile: ${r.name}`);
+          }
         });
+        savedList.appendChild(pill);
+      });
+    }
 
-        function resetApp(message = "Ready") {
-            clearInterval(countdownInterval);
-            clearTimeout(mainTimeout);
-            instruction.innerText = message;
-            timerDisplay.innerText = "0";
-            circle.style.transform = "scale(1)";
-            startBtn.innerText = "START";
-            isRunning = false;
-            completedSets = 0;
-            setsDisplay.innerText = targetSetsInput.value;
-        }
+    btnSaveRoutine.addEventListener('click', () => {
+      const name = customNameInput.value.trim();
+      if (!name) { showToast('Profile name input empty'); return; }
+      const arr = loadCustomRoutines();
+      if (arr.length >= 8) { showToast('Maximum 8 custom slots filled'); return; }
+      arr.push({
+        name,
+        inhale: getSafeDuration('inhaleTime', 1),
+        hold1:  getSafeDuration('hold1Time',  0),
+        exhale: getSafeDuration('exhaleTime', 1),
+        hold2:  getSafeDuration('hold2Time',  0),
+      });
+      saveCustomRoutines(arr);
+      renderSavedPills();
+      customNameInput.value = '';
+      showToast(`Saved Profile: ${name}`);
+    });
 
-        function startApp() {
-            if (isRunning) {
-                resetApp();
-                return;
+    renderSavedPills();
+
+    /* ================================================
+       STRATEGY SCHEDULER ENGINE
+    ================================================ */
+    routineSelect.addEventListener('change', (e) => {
+      if (isRunning) return;
+      currentRoutine = e.target.value;
+      applyRoutine(currentRoutine);
+    });
+
+    function applyRoutine(id) {
+      const preset = PRESETS[id];
+      breathingStyleHeader.textContent = preset.title;
+      techniqueTip.textContent = preset.tip;
+      testResultsPanel.style.display = 'none';
+      circle.style.transform  = 'scale(1)';
+      setInstruction('Tap to Start');
+      setTimer('—');
+
+      if (id === 'bolt') {
+        phaseInputsEl.style.display  = 'none';
+        trackingContEl.style.display = 'none';
+        trackerLabel.textContent     = 'Test Status';
+        setsDisplay.textContent      = 'Ready';
+      } else {
+        phaseInputsEl.style.display  = '';
+        trackingContEl.style.display = '';
+        document.getElementById('inhaleTime').value = preset.inhale;
+        document.getElementById('hold1Time').value  = preset.hold1;
+        document.getElementById('exhaleTime').value = preset.exhale;
+        document.getElementById('hold2Time').value  = preset.hold2;
+        refreshTrackerDisplay();
+      }
+    }
+
+    techniqueTip.textContent = PRESETS.classic.tip;
+
+    function refreshTrackerDisplay() {
+      if (trackingMode === 'sets') {
+        trackerLabel.textContent = 'Sets Remaining';
+        setsDisplay.textContent  = targetInput.value;
+      } else {
+        trackerLabel.textContent = 'Time Remaining';
+        setsDisplay.textContent  = `${targetInput.value}:00`;
+      }
+    }
+
+    /* ================================================
+       METRIC MODE SELECT ROUTINES
+    ================================================ */
+    modeSetsBtn.addEventListener('click', () => {
+      if (isRunning || currentRoutine === 'bolt') return;
+      trackingMode = 'sets';
+      modeSetsBtn.setAttribute('aria-pressed', 'true');
+      modeTimeBtn.setAttribute('aria-pressed', 'false');
+      targetLabel.textContent = 'Sets to complete';
+      targetInput.value = '5';
+      refreshTrackerDisplay();
+    });
+
+    modeTimeBtn.addEventListener('click', () => {
+      if (isRunning || currentRoutine === 'bolt') return;
+      trackingMode = 'time';
+      modeTimeBtn.setAttribute('aria-pressed', 'true');
+      modeSetsBtn.setAttribute('aria-pressed', 'false');
+      targetLabel.textContent = 'Minutes to breathe';
+      targetInput.value = '2';
+      refreshTrackerDisplay();
+    });
+
+    targetInput.addEventListener('input', () => {
+      if (!isRunning && currentRoutine !== 'bolt') refreshTrackerDisplay();
+    });
+
+    /* ================================================
+       GLOBAL OPERATIONAL RESETS
+    ================================================ */
+    function resetApp(message = 'Tap to Start') {
+      clearInterval(countdownInterval);
+      clearInterval(masterTimeInterval);
+      clearInterval(boltInterval);
+      clearTimeout(mainTimeout);
+
+      isRunning     = false;
+      completedSets = 0;
+      pausedAt      = null;
+      phaseStartedAt = null;
+
+      circle.style.transition = 'transform 0.6s ease';
+      circle.style.transform  = 'scale(1)';
+      circle.setAttribute('aria-pressed', 'false');
+      circle.setAttribute('aria-label', 'Tap to start breathing exercise');
+
+      setInstruction(message);
+      setTimer('—');
+      routineSelect.disabled = false;
+
+      if (currentRoutine === 'bolt') {
+        setsDisplay.textContent = 'Done';
+      } else {
+        refreshTrackerDisplay();
+      }
+    }
+
+    /* ================================================
+       UNIFIED POINTER CRITERIA CONTROLLER
+    ================================================ */
+    function handleTap(e) {
+      e.preventDefault();
+
+      if (e.type === 'click' && pointerHandled) {
+        pointerHandled = false;
+        return;
+      }
+      if (e.type === 'touchstart') pointerHandled = true;
+
+      if (isRunning) {
+        if (currentRoutine === 'bolt') evaluateBolt(boltSecsCount);
+        resetApp();
+        return;
+      }
+
+      isRunning         = true;
+      currentPhaseIndex = 0;
+      completedSets     = 0;
+      routineSelect.disabled = true;
+      circle.setAttribute('aria-pressed', 'true');
+      circle.setAttribute('aria-label', 'Tap to stop execution loop');
+      testResultsPanel.style.display = 'none';
+
+      if (currentRoutine === 'bolt') {
+        startBolt();
+      } else {
+        if (trackingMode === 'sets') {
+          totalTargetSets         = parseInt(targetInput.value) || 5;
+          setsDisplay.textContent = totalTargetSets;
+        } else {
+          const mins              = parseFloat(targetInput.value) || 2;
+          totalSecsRemaining      = Math.round(mins * 60);
+          setsDisplay.textContent = formatMMSS(totalSecsRemaining);
+          masterTimeInterval = setInterval(() => {
+            totalSecsRemaining--;
+            if (totalSecsRemaining <= 0) {
+              onSessionComplete();
+            } else {
+              setsDisplay.textContent = formatMMSS(totalSecsRemaining);
             }
+          }, 1000);
+        }
+        runPhase();
+      }
+    }
 
-            isRunning = true;
-            startBtn.innerText = "RESET";
-            currentPhaseIndex = 0;
-            completedSets = 0;
-            totalTargetSets = parseInt(targetSetsInput.value) || 5;
-            
-            setsDisplay.innerText = totalTargetSets;
-            runPhase();
+    function onSessionComplete() {
+      haptic([80, 60, 120]);
+      const streak = saveStreak();
+      renderStreak();
+      const msg = streak >= 2 ? `Done! 🔥 ${streak} day streak` : 'Done! 🎉';
+      resetApp(msg);
+    }
+
+    /* ================================================
+       ZERO-DRIFT TIMING ENGINE LOOPS
+    ================================================ */
+    function runPhase() {
+      if (!isRunning) return;
+
+      const phase    = PHASES[currentPhaseIndex];
+      phaseDuration  = getSafeDuration(phase.inputId, phase.inputId === 'hold1Time' || phase.inputId === 'hold2Time' ? 0 : 1);
+
+      if (phaseDuration === 0) { advancePhase(); return; }
+
+      playBell();
+      haptic([40]);
+      setInstruction(phase.name);
+
+      circle.style.transition = `transform ${phaseDuration}s linear`;
+      circle.style.transform  = `scale(${phase.scale})`;
+
+      phaseStartedAt = Date.now();
+      setTimer(phaseDuration);
+
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        const elapsed = (Date.now() - phaseStartedAt) / 1000;
+        const left    = Math.max(0, Math.ceil(phaseDuration - elapsed));
+        setTimer(left);
+        if (elapsed >= phaseDuration) {
+          clearInterval(countdownInterval);
+          advancePhase();
+        }
+      }, 200);
+
+      clearTimeout(mainTimeout);
+      mainTimeout = setTimeout(advancePhase, phaseDuration * 1000 + 100);
+    }
+
+    function advancePhase() {
+      clearInterval(countdownInterval);
+      clearTimeout(mainTimeout);
+      currentPhaseIndex++;
+
+      if (currentPhaseIndex >= PHASES.length) {
+        currentPhaseIndex = 0;
+        if (trackingMode === 'sets') {
+          completedSets++;
+          const remaining         = totalTargetSets - completedSets;
+          setsDisplay.textContent = remaining;
+          if (remaining <= 0) { onSessionComplete(); return; }
+        }
+      }
+      runPhase();
+    }
+
+    /* ================================================
+       OS VISIBILITY STATE SUSPENSION CHECKS
+    ================================================ */
+    document.addEventListener('visibilitychange', () => {
+      if (!isRunning || currentRoutine === 'bolt') return;
+
+      if (document.hidden) {
+        pausedAt = Date.now();
+        clearInterval(countdownInterval);
+        clearInterval(masterTimeInterval);
+        clearTimeout(mainTimeout);
+      } else if (pausedAt !== null) {
+        const elapsed = (Date.now() - pausedAt) / 1000;
+        pausedAt = null;
+
+        if (phaseStartedAt !== null) {
+          phaseStartedAt += elapsed * 1000;
         }
 
-        function runPhase() {
-            if (!isRunning) return;
-
-            const currentPhase = phases[currentPhaseIndex];
-            const phaseDuration = parseInt(document.getElementById(currentPhase.inputId).value) || 4;
-            
-            playBell();
-
-            instruction.innerText = currentPhase.name;
-            circle.style.transform = `scale(${currentPhase.scale})`;
-            circle.style.transition = `transform ${phaseDuration}s linear`;
-
-            let timeLeft = phaseDuration;
-            timerDisplay.innerText = timeLeft;
-
-            clearInterval(countdownInterval);
-            countdownInterval = setInterval(() => {
-                timeLeft--;
-                if (timeLeft >= 0) {
-                    timerDisplay.innerText = timeLeft;
-                }
-            }, 1000);
-
-            mainTimeout = setTimeout(() => {
-                currentPhaseIndex++;
-
-                if (currentPhaseIndex >= phases.length) {
-                    currentPhaseIndex = 0;
-                    completedSets++;
-                    
-                    let setsRemaining = totalTargetSets - completedSets;
-                    setsDisplay.innerText = setsRemaining;
-
-                    if (setsRemaining <= 0) {
-                        resetApp("Done!");
-                        return;
-                    }
-                }
-                
-                runPhase();
-            }, phaseDuration * 1000);
+        const remaining = Math.max(0, phaseDuration - (Date.now() - phaseStartedAt) / 1000);
+        if (remaining <= 0) {
+          advancePhase();
+        } else {
+          clearInterval(countdownInterval);
+          countdownInterval = setInterval(() => {
+            const el   = (Date.now() - phaseStartedAt) / 1000;
+            const left = Math.max(0, Math.ceil(phaseDuration - el));
+            setTimer(left);
+            if (el >= phaseDuration) { clearInterval(countdownInterval); advancePhase(); }
+          }, 200);
+          clearTimeout(mainTimeout);
+          mainTimeout = setTimeout(advancePhase, remaining * 1000 + 100);
         }
 
-        startBtn.addEventListener('click', startApp);
-    </script>
+        if (trackingMode === 'time') {
+          masterTimeInterval = setInterval(() => {
+            totalSecsRemaining--;
+            if (totalSecsRemaining <= 0) { onSessionComplete(); }
+            else { setsDisplay.textContent = formatMMSS(totalSecsRemaining); }
+          }, 1000);
+        }
+      }
+    });
+
+    /* ================================================
+       BOLT STAMINA DIAGNOSTIC STOPWATCH SYSTEM
+    ================================================ */
+    function startBolt() {
+      boltSecsCount = 0;
+      setInstruction('Tap to Stop');
+      setTimer('0');
+      setsDisplay.textContent = 'Active';
+      circle.style.transition = 'transform 0.5s ease';
+      circle.style.transform  = 'scale(0.82)';
+      boltInterval = setInterval(() => {
+        boltSecsCount++;
+        setTimer(boltSecsCount);
+      }, 1000);
+    }
+
+    function evaluateBolt(score) {
+      let tier, feedback;
+      if (score < 15) {
+        tier     = 'Tier 1 — Poor CO2 Tolerance';
+        feedback = 'Your nervous system is highly sensitive to carbon dioxide. Focus on nasal breathing during rest intervals.';
+      } else if (score <= 25) {
+        tier     = 'Tier 2 — Average Cardiorespiratory Baseline';
+        feedback = 'Good standard capacity. Daily 4-4-4-4 box breathing will raise this baseline over time.';
+      } else if (score <= 40) {
+        tier     = 'Tier 3 — Advanced Athletic Conditioning';
+        feedback = 'Excellent metabolic efficiency. Recovery windows are short and lactic acid is buffered fast.';
+      } else {
+        tier     = 'Tier 4 — Elite Human Endurance';
+        feedback = 'Exceptional respiratory parameters typical of seasoned marathon runners or elite competitors.';
+      }
+
+      const shareUrl = `${location.origin}${location.pathname}?bolt=${score}`;
+
+      testResultsPanel.innerHTML = `
+        <p class="bolt-score">Score: ${score} seconds</p>
+        <p class="bolt-tier">${tier}</p>
+        <p class="bolt-feedback">${feedback}</p>
+        <button class="bolt-share" id="boltShareBtn" type="button">Share my result ↗</button>
+      `;
+      testResultsPanel.style.display = 'block';
+
+      document.getElementById('boltShareBtn').addEventListener('click', () => {
+        if (navigator.share) {
+          navigator.share({ title: 'My BOLT Score', text: `I scored ${score}s on the BOLT breathing stamina test — ${tier}`, url: shareUrl });
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(shareUrl).then(() => showToast('Link copied to clipboard!'));
+        }
+      });
+    }
+
+    /* ================================================
+       VIRAL LINK PARAMETER INTERCEPTION ENGINE
+    ================================================ */
+    (function checkSharedBolt() {
+      const params = new URLSearchParams(location.search);
+      const boltScore = parseInt(params.get('bolt'));
+      if (!isNaN(boltScore) && boltScore > 0) {
+        routineSelect.value = 'bolt';
+        applyRoutine('bolt');
+        evaluateBolt(boltScore);
+        showToast(`Viewing shared BOLT score: ${boltScore}s`);
+      }
+    })();
+
+    /* ================================================
+       INTERACTIVE EVENT LISTENERS
+    ================================================ */
+    circle.addEventListener('click',      handleTap);
+    circle.addEventListener('touchstart', handleTap, { passive: false });
+    circle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') handleTap(e);
+    });
+  </script>
 </body>
 </html>
